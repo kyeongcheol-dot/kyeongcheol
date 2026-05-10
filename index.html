@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="트래픽라이트">
+<meta name="theme-color" content="#000000">
+<title>BNI 트래픽라이트* — by 스튜디오두꺼비</title>
+<style>
+  :root{
+    --bg:#000;
+    --card:#0a0a0a;
+    --card2:#111;
+    --line:#1f1f1f;
+    --line2:#2a2a2a;
+    --text:#fff;
+    --text2:#888;
+    --text3:#555;
+    --green:#00FF00;
+    --yellow:#FFD600;
+    --red:#FF3D3D;
+    --gray:#3a3a3a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+  html,body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;letter-spacing:-0.01em}
+  .app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);padding:0 16px 30px}
+
+  .brand{padding:18px 0 10px;border-bottom:1.5px solid var(--green);text-align:center;letter-spacing:0.05em}
+  .brand .logo{font-size:14px;font-weight:700;color:var(--green);text-transform:uppercase;font-family:inherit}
+  .brand .star{color:var(--green)}
+  .brand .sub{font-size:10px;color:var(--text2);margin-top:4px;letter-spacing:0.25em;text-transform:uppercase}
+
+  .month-bar{display:flex;align-items:center;justify-content:space-between;padding:18px 0 14px;position:sticky;top:0;background:var(--bg);z-index:10}
+  .month-arrow{width:38px;height:38px;border-radius:50%;background:var(--card2);border:1px solid var(--line2);font-size:18px;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+  .month-arrow:active{background:var(--green);color:#000;border-color:var(--green)}
+  .month-title{font-size:18px;font-weight:700;text-align:center;letter-spacing:-0.3px}
+  .month-title small{display:block;font-size:10px;color:var(--text2);font-weight:500;margin-top:3px;letter-spacing:0.2em;text-transform:uppercase}
+
+  .score-card{margin:14px 0 22px;padding:28px 20px;border-radius:18px;text-align:center;border:2px solid var(--line);background:var(--card);transition:all .3s}
+  .score-card.green{border-color:var(--green);background:linear-gradient(180deg,rgba(0,255,0,0.08),rgba(0,255,0,0.02));box-shadow:0 0 30px rgba(0,255,0,0.15)}
+  .score-card.yellow{border-color:var(--yellow);background:linear-gradient(180deg,rgba(255,214,0,0.08),rgba(255,214,0,0.02))}
+  .score-card.red{border-color:var(--red);background:linear-gradient(180deg,rgba(255,61,61,0.08),rgba(255,61,61,0.02))}
+  .score-card.black{border-color:var(--gray)}
+  .score-num{font-size:72px;font-weight:800;letter-spacing:-3px;line-height:1;color:var(--text);font-family:inherit}
+  .score-card.green .score-num{color:var(--green);text-shadow:0 0 20px rgba(0,255,0,0.4)}
+  .score-card.yellow .score-num{color:var(--yellow)}
+  .score-card.red .score-num{color:var(--red)}
+  .score-num small{font-size:18px;font-weight:600;color:var(--text2);margin-left:4px}
+  .score-light{margin-top:12px;font-size:11px;font-weight:700;letter-spacing:0.3em;text-transform:uppercase;display:inline-block;padding:5px 14px;border-radius:20px;border:1px solid currentColor}
+  .score-card.green .score-light{color:var(--green)}
+  .score-card.yellow .score-light{color:var(--yellow)}
+  .score-card.red .score-light{color:var(--red)}
+  .score-card.black .score-light{color:var(--text2)}
+  .score-msg{margin-top:12px;font-size:13px;color:var(--text2);line-height:1.5}
+
+  .reco-title{font-size:11px;font-weight:700;color:var(--green);margin:0 0 12px 2px;letter-spacing:0.25em;text-transform:uppercase}
+  .reco-title::before{content:'▸ ';color:var(--green)}
+  .reco-list{display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+  .reco-item{display:flex;align-items:center;gap:12px;padding:14px 14px;background:var(--card);border:1px solid var(--line2);border-radius:12px;transition:all .15s}
+  .reco-item:active{border-color:var(--green)}
+  .reco-rank{width:26px;height:26px;background:var(--green);color:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;font-family:inherit}
+  .reco-text{flex:1;font-size:14px;font-weight:500;color:var(--text);line-height:1.4}
+  .reco-text .gain{color:var(--green);font-weight:800;margin-left:4px;font-family:inherit}
+  .reco-empty{padding:18px;background:var(--card);border:1px solid var(--green);border-radius:12px;text-align:center;font-size:14px;color:var(--green);font-weight:600;letter-spacing:0.05em}
+
+  .section-title{font-size:11px;font-weight:700;color:var(--text2);margin:24px 0 10px 2px;letter-spacing:0.3em;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between}
+  .section-title .total-pts{color:var(--green);font-weight:700;font-family:inherit;letter-spacing:0}
+
+  .input-row{padding:14px 14px 12px;background:var(--card);border-radius:12px;margin-bottom:8px;border:1px solid var(--line2);transition:all .15s}
+  .input-row.maxed{border-color:var(--green);background:linear-gradient(180deg,rgba(0,255,0,0.04),transparent)}
+  .row-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+  .row-name{font-size:14px;font-weight:700;color:var(--text);letter-spacing:-0.01em}
+  .row-pts{font-size:13px;font-weight:700;color:var(--green);font-family:inherit}
+  .row-pts .max{color:var(--text3);font-weight:500;font-size:11px}
+
+  .row-mid{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:12px}
+  .row-cur{font-size:16px;font-weight:600;color:var(--text);font-family:inherit;letter-spacing:-0.5px}
+  .row-cur b{color:var(--green);font-weight:700}
+  .row-cur .target{color:var(--text2);font-size:13px;font-weight:400;font-family:-apple-system,sans-serif}
+  .check{display:inline-block;width:18px;height:18px;background:var(--green);color:#000;border-radius:50%;text-align:center;font-size:12px;line-height:18px;margin-right:6px;vertical-align:middle;font-weight:800}
+
+  .counter{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .cbtn{width:34px;height:34px;border:1px solid var(--line2);border-radius:50%;background:var(--card2);font-size:18px;font-weight:700;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s}
+  .cbtn:active{transform:scale(0.92)}
+  .cbtn.minus:active{background:var(--red);color:#000;border-color:var(--red)}
+  .cbtn.plus:active{background:var(--green);color:#000;border-color:var(--green)}
+
+  .progress-wrap{position:relative;margin:6px 0 8px}
+  .progress-bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden}
+  .progress-fill{height:100%;background:var(--text);border-radius:3px;transition:width .3s}
+  .input-row.maxed .progress-fill{background:var(--green);box-shadow:0 0 8px rgba(0,255,0,0.5)}
+  .tier-marks{position:absolute;top:-1px;left:0;right:0;height:7px;pointer-events:none}
+  .tier-mark{position:absolute;top:0;width:2px;height:7px;background:var(--bg)}
+
+  .row-hint{font-size:11px;color:var(--text2);font-weight:500;letter-spacing:0.02em}
+  .row-hint .next{color:var(--green);font-weight:700}
+  .input-row.maxed .row-hint{color:var(--green)}
+
+  .money-input{width:150px;padding:9px 12px;border:1px solid var(--line2);border-radius:8px;font-size:14px;text-align:right;background:var(--card2);color:var(--text);font-weight:600;font-family:inherit}
+  .money-input::placeholder{color:var(--text3)}
+  .money-input:focus{outline:none;border-color:var(--green)}
+
+  .history{margin-top:8px;padding:14px;background:var(--card);border:1px solid var(--line2);border-radius:12px}
+  .hist-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+  .hist-cell{aspect-ratio:1;border-radius:8px;background:var(--card2);border:1px solid var(--line2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:var(--text3);cursor:pointer;transition:all .12s}
+  .hist-cell.green{background:var(--green);color:#000;border-color:var(--green)}
+  .hist-cell.yellow{background:var(--yellow);color:#000;border-color:var(--yellow)}
+  .hist-cell.red{background:var(--red);color:#000;border-color:var(--red)}
+  .hist-cell.black{background:var(--gray);color:#fff;border-color:var(--gray)}
+  .hist-cell.active{outline:2px solid var(--green);outline-offset:2px}
+  .hist-cell .hm{font-size:9px;font-weight:600;opacity:0.85}
+  .hist-cell .hs{font-size:14px;font-weight:800;line-height:1;font-family:inherit}
+
+  .reset{display:block;width:100%;margin-top:14px;padding:10px;background:transparent;color:var(--text3);border:none;font-size:11px;cursor:pointer;letter-spacing:0.15em;text-transform:uppercase;font-family:inherit}
+  .reset:active{color:var(--red)}
+
+  .help{margin-top:18px;font-size:10px;color:var(--text3);line-height:1.7;text-align:center;letter-spacing:0.05em}
+  .help b{color:var(--green);font-weight:700}
+
+  .credit{margin-top:30px;padding:20px 0 8px;border-top:1px solid var(--line);text-align:center;font-size:11px;color:var(--text2);line-height:1.7}
+  .credit a{color:var(--green);text-decoration:none;font-weight:700}
+  .credit a:hover{text-decoration:underline}
+  .credit .made{color:var(--text3);text-transform:uppercase;font-size:9px;letter-spacing:0.3em}
+  .credit .star{color:var(--green)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="brand">
+    <div class="logo">BNI TRAFFIC LIGHT<span class="star">*</span></div>
+    <div class="sub">SELF CHECK</div>
+  </div>
+
+  <div class="month-bar">
+    <button class="month-arrow" onclick="moveMonth(-1)">‹</button>
+    <div class="month-title" id="monthTitle">2026년 5월<small>월 4회 미팅 기준</small></div>
+    <button class="month-arrow" onclick="moveMonth(1)">›</button>
+  </div>
+
+  <div class="score-card" id="scoreCard">
+    <div class="score-num"><span id="totalScore">0</span><small>/100</small></div>
+    <div class="score-light" id="scoreLight">BLACK</div>
+    <div class="score-msg" id="scoreMsg">아직 입력 전입니다</div>
+  </div>
+
+  <div>
+    <div class="reco-title">이번 달 점수 올리기 추천</div>
+    <div class="reco-list" id="recoList"></div>
+  </div>
+
+  <div class="section-title">출석 <span class="total-pts">/ 25</span></div>
+  <div id="row-absent"></div>
+  <div id="row-late"></div>
+
+  <div class="section-title">활동 <span class="total-pts">/ 75</span></div>
+  <div id="row-referral"></div>
+  <div id="row-visitor"></div>
+  <div id="row-oto"></div>
+  <div id="row-training"></div>
+  <div id="row-thanks"></div>
+
+  <div class="section-title">월별 기록</div>
+  <div class="history">
+    <div class="hist-grid" id="histGrid"></div>
+    <button class="reset" onclick="clearMonth()">이번 달 데이터 초기화</button>
+  </div>
+
+  <div class="help">
+    <b>GREEN</b> 70+ &nbsp;·&nbsp; <b style="color:var(--yellow)">YELLOW</b> 50~65 &nbsp;·&nbsp; <b style="color:var(--red)">RED</b> 30~45 &nbsp;·&nbsp; <b style="color:#888">BLACK</b> 0~25<br>
+    1년 평균 40점 미만은 갱신 불가
+  </div>
+
+  <div class="credit">
+    <div class="made">MADE BY</div>
+    <div style="margin-top:6px">
+      <a href="http://bnikorea.com/ko/memberdetails?encryptedMemberId=PDMlNcZxeeiCnEtocTX8iw%3D%3D&name=%EC%9D%B4%EA%B2%BD%EC%B2%A0+Lee%2C+Kyeong-Cheol" target="_blank" rel="noopener">이경철</a>
+      <span style="color:var(--text3);margin:0 8px">·</span>
+      <a href="https://studioduggubi.com/" target="_blank" rel="noopener">스튜디오두꺼비<span class="star">*</span></a>
+    </div>
+  </div>
+</div>
+
+<script>
+const ITEMS={
+  absent:{name:'결석',unit:'회',type:'down',tiers:[{at:0,pts:15},{at:1,pts:10},{at:2,pts:5},{at:3,pts:0}],max:15},
+  late:{name:'지각',unit:'회',type:'down',tiers:[{at:0,pts:10},{at:1,pts:5},{at:2,pts:0}],max:10},
+  referral:{name:'리퍼럴 (RGI+RGO)',unit:'건',type:'up',tiers:[{at:0,pts:0},{at:2,pts:5},{at:3,pts:10},{at:4,pts:15},{at:5,pts:20}],max:20},
+  visitor:{name:'비지터 초대',unit:'명',type:'up',tiers:[{at:0,pts:0},{at:1,pts:10},{at:2,pts:15},{at:3,pts:20}],max:20},
+  oto:{name:'121 원투원',unit:'회',type:'up',tiers:[{at:0,pts:0},{at:4,pts:5},{at:8,pts:10}],max:10},
+  training:{name:'교육 참가 점수',unit:'점',type:'up',tiers:[{at:0,pts:0},{at:5,pts:5},{at:15,pts:10}],max:10},
+  thanks:{name:'감사장 기여금액',unit:'원',type:'money',tiers:[{at:0,pts:0},{at:25000000,pts:5},{at:50000000,pts:10},{at:100000000,pts:15}],max:15}
+};
+const FIELDS=Object.keys(ITEMS);
+
+let curKey=null;
+function todayKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function parseKey(k){const[y,m]=k.split('-').map(Number);return new Date(y,m-1,1)}
+function fmtMonth(k){const d=parseKey(k);return d.getFullYear()+'년 '+(d.getMonth()+1)+'월'}
+function loadAll(){try{return JSON.parse(localStorage.getItem('bni_v3')||'{}')}catch(e){return{}}}
+function saveAll(d){try{localStorage.setItem('bni_v3',JSON.stringify(d))}catch(e){}}
+function getMonth(k){const a=loadAll();return a[k]||{}}
+function setMonth(k,d){const a=loadAll();a[k]=d;saveAll(a)}
+function val(d,f){return d[f]||0}
+
+function scoreFor(field,value){
+  const it=ITEMS[field];
+  let pts=0;
+  if(it.type==='down'){
+    pts=0;
+    for(const t of it.tiers){if(value<=t.at){pts=t.pts;break}}
+  }else{
+    for(const t of it.tiers){if(value>=t.at)pts=t.pts}
+  }
+  return pts;
+}
+
+function maxTarget(field){
+  const it=ITEMS[field];
+  if(it.type==='down')return 0;
+  return it.tiers[it.tiers.length-1].at;
+}
+
+function nextTier(field,value){
+  const it=ITEMS[field];
+  if(it.type==='down'){
+    const cur=scoreFor(field,value);
+    if(value===0)return null;
+    const newPts=scoreFor(field,Math.max(0,value-1));
+    if(newPts>cur)return{need:1,gain:newPts-cur,target:value-1};
+    return null;
+  }else{
+    for(const t of it.tiers){
+      if(value<t.at){
+        const newPts=t.pts;
+        const cur=scoreFor(field,value);
+        return{need:t.at-value,gain:newPts-cur,target:t.at};
+      }
+    }
+    return null;
+  }
+}
+
+function calcAll(d){
+  const s={};let total=0;
+  FIELDS.forEach(f=>{s[f]=scoreFor(f,val(d,f));total+=s[f]});
+  return{s,total};
+}
+
+function lightOf(t){
+  if(t>=70)return{cls:'green',label:'GREEN',msg:'훌륭해요. 이 페이스 유지'};
+  if(t>=50)return{cls:'yellow',label:'YELLOW',msg:'조금만 더 하면 GREEN'};
+  if(t>=30)return{cls:'red',label:'RED',msg:'아래 추천 액션을 실행하세요'};
+  return{cls:'black',label:'BLACK',msg:'추천부터 하나씩 채워봅시다'};
+}
+
+function recos(d,s){
+  const list=[];
+  FIELDS.forEach(f=>{
+    const it=ITEMS[f];
+    if(s[f]>=it.max)return;
+    const nx=nextTier(f,val(d,f));
+    if(!nx||nx.gain<=0)return;
+    let text='';
+    if(it.type==='down'){
+      text=`${it.name}을 ${nx.target}회로 줄이면`;
+    }else if(it.type==='money'){
+      text=`감사장 ${(nx.need/10000).toLocaleString()}만원 더 (누적 ${(nx.target/10000).toLocaleString()}만)`;
+    }else{
+      text=`${it.name} ${nx.need}${it.unit} 더 → 누적 ${nx.target}${it.unit}`;
+    }
+    list.push({field:f,text,gain:nx.gain,need:nx.need});
+  });
+  list.sort((a,b)=>b.gain-a.gain||a.need-b.need);
+  return list.slice(0,4);
+}
+
+function renderRow(field){
+  const it=ITEMS[field];
+  const d=getMonth(curKey);
+  const v=val(d,field);
+  const pts=scoreFor(field,v);
+  const target=maxTarget(field);
+  const nx=nextTier(field,v);
+  const isMax=pts>=it.max;
+
+  let curStr,hint,progress;
+  if(it.type==='down'){
+    curStr=isMax?`<span class="check">✓</span>0${it.unit} <span class="target">유지</span>`:`<b>${v}${it.unit}</b> <span class="target">→ 만점 0${it.unit}</span>`;
+    hint=isMax?'완벽해요':(nx?`<span class="next">${nx.target}회로 줄이면 +${nx.gain}점</span>`:'');
+    progress=isMax?100:0;
+  }else if(it.type==='money'){
+    curStr=`<b>${v.toLocaleString()}원</b> <span class="target">/ 만점 1억</span>`;
+    hint=isMax?'완벽해요':(nx?`<span class="next">${(nx.need/10000).toLocaleString()}만원 더 → +${nx.gain}점</span>`:'');
+    progress=Math.min(100,(v/target)*100);
+  }else{
+    curStr=`<b>${v}</b> / 만점 <b>${target}${it.unit}</b>`;
+    hint=isMax?'완벽해요':(nx?`<span class="next">${nx.need}${it.unit} 더 하면 +${nx.gain}점</span>`:'');
+    progress=Math.min(100,(v/target)*100);
+  }
+
+  let tierMarks='';
+  if(it.type!=='down'){
+    it.tiers.forEach(t=>{
+      if(t.at>0&&t.at<target){
+        const pct=(t.at/target)*100;
+        tierMarks+=`<div class="tier-mark" style="left:${pct}%"></div>`;
+      }
+    });
+  }
+
+  let counter;
+  if(it.type==='money'){
+    counter=`<input type="text" class="money-input" id="m-${field}" inputmode="numeric" placeholder="0 원" value="${v>0?v.toLocaleString()+' 원':''}" oninput="onMoney('${field}',this)">`;
+  }else{
+    counter=`<div class="counter">
+      <button class="cbtn minus" onclick="bump('${field}',-1)">−</button>
+      <button class="cbtn plus" onclick="bump('${field}',1)">+</button>
+    </div>`;
+  }
+
+  const html=`<div class="input-row ${isMax?'maxed':''}">
+    <div class="row-top">
+      <div class="row-name">${it.name}</div>
+      <div class="row-pts">${pts} <span class="max">/ ${it.max}</span></div>
+    </div>
+    <div class="row-mid">
+      <div class="row-cur">${curStr}</div>
+      ${counter}
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+      <div class="tier-marks">${tierMarks}</div>
+    </div>
+    <div class="row-hint">${hint}</div>
+  </div>`;
+
+  document.getElementById('row-'+field).innerHTML=html;
+}
+
+function bump(field,delta){
+  const d=getMonth(curKey);
+  const cur=val(d,field);
+  d[field]=Math.max(0,cur+delta);
+  setMonth(curKey,d);
+  renderRow(field);
+  renderScore();
+}
+function onMoney(field,el){
+  const raw=el.value.replace(/[^0-9]/g,'');
+  const n=parseInt(raw||'0',10);
+  const d=getMonth(curKey);
+  d[field]=n;
+  setMonth(curKey,d);
+  el.value=n>0?n.toLocaleString('ko-KR')+' 원':'';
+  const it=ITEMS[field];
+  const pts=scoreFor(field,n);
+  const row=el.closest('.input-row');
+  row.querySelector('.row-pts').innerHTML=`${pts} <span class="max">/ ${it.max}</span>`;
+  if(pts>=it.max)row.classList.add('maxed');else row.classList.remove('maxed');
+  const target=maxTarget(field);
+  row.querySelector('.progress-fill').style.width=Math.min(100,(n/target)*100)+'%';
+  const nx=nextTier(field,n);
+  const isMax=pts>=it.max;
+  row.querySelector('.row-hint').innerHTML=isMax?'완벽해요':(nx?`<span class="next">${(nx.need/10000).toLocaleString()}만원 더 → +${nx.gain}점</span>`:'');
+  renderScore();
+}
+function moveMonth(delta){
+  const d=parseKey(curKey);d.setMonth(d.getMonth()+delta);
+  curKey=todayKey(d);renderAll();
+}
+function goMonth(k){curKey=k;renderAll()}
+function clearMonth(){
+  if(!confirm('이번 달 데이터를 모두 지울까요?'))return;
+  const a=loadAll();delete a[curKey];saveAll(a);renderAll();
+}
+
+function renderScore(){
+  const d=getMonth(curKey);
+  const{s,total}=calcAll(d);
+  document.getElementById('totalScore').textContent=total;
+  const lt=lightOf(total);
+  const card=document.getElementById('scoreCard');
+  card.className='score-card '+lt.cls;
+  document.getElementById('scoreLight').textContent=lt.label;
+  document.getElementById('scoreMsg').textContent=lt.msg;
+
+  d._total=total;d._light=lt.cls;
+  setMonth(curKey,d);
+
+  const list=recos(d,s);
+  const rl=document.getElementById('recoList');
+  if(list.length===0){
+    rl.innerHTML='<div class="reco-empty">✶ 모든 항목 만점, 완벽해요</div>';
+  }else{
+    rl.innerHTML=list.map((r,i)=>
+      `<div class="reco-item">
+        <div class="reco-rank">${i+1}</div>
+        <div class="reco-text">${r.text} <span class="gain">+${r.gain}</span></div>
+      </div>`
+    ).join('');
+  }
+
+  renderHistory();
+}
+
+function renderHistory(){
+  const a=loadAll();
+  const cur=parseKey(curKey);
+  const cells=[];
+  for(let i=5;i>=0;i--){
+    const d=new Date(cur.getFullYear(),cur.getMonth()-i,1);
+    const k=todayKey(d);
+    const m=a[k];
+    cells.push({k,month:d.getMonth()+1,total:m?m._total:null,light:m?m._light:null});
+  }
+  document.getElementById('histGrid').innerHTML=cells.map(c=>{
+    const cls=c.light||'';
+    const active=c.k===curKey?'active':'';
+    return `<button class="hist-cell ${cls} ${active}" onclick="goMonth('${c.k}')">
+      <div class="hm">${c.month}월</div>
+      <div class="hs">${c.total!=null?c.total:'–'}</div>
+    </button>`;
+  }).join('');
+}
+
+function renderAll(){
+  document.getElementById('monthTitle').innerHTML=fmtMonth(curKey)+'<small>월 4회 미팅 기준</small>';
+  FIELDS.forEach(renderRow);
+  renderScore();
+}
+
+curKey=todayKey();
+renderAll();
+</script>
+</body>
+</html>
